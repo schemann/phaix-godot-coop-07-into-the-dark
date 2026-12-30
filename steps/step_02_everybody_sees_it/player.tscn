@@ -1,0 +1,118 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://steps/step_02_everybody_sees_it/player.gd" id="1_player"]
+[ext_resource type="PackedScene" path="res://steps/step_02_everybody_sees_it/character.tscn" id="2_character"]
+[ext_resource type="Script" path="res://steps/step_02_everybody_sees_it/inventory.gd" id="3_inventory"]
+[ext_resource type="PackedScene" path="res://steps/step_02_everybody_sees_it/slot.tscn" id="4_slot"]
+[ext_resource type="PackedScene" path="res://steps/step_02_everybody_sees_it/flashlight.tscn" id="5_flashlight"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_sync"]
+properties/0/path = NodePath(".:snapshot")
+properties/0/spawn = false
+properties/0/replication_mode = 1
+
+[sub_resource type="LabelSettings" id="LabelSettings_prompt"]
+font_size = 26
+outline_size = 8
+outline_color = Color(0.04, 0.045, 0.06, 1)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Body" parent="." instance=ExtResource("2_character")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera3D" type="Camera3D" parent="Head"]
+cull_mask = 1048571
+
+[node name="Ray" type="RayCast3D" parent="Head/Camera3D"]
+target_position = Vector3(0, 0, -2.5)
+collision_mask = 5
+collide_with_areas = true
+
+[node name="Hand" type="Marker3D" parent="Head/Camera3D"]
+transform = Transform3D(0.33, 0, 0, 0, 0.33, 0, 0, 0, 0.33, 0.195, -0.15, -0.225)
+
+[node name="Flashlight" parent="Head" instance=ExtResource("5_flashlight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.27)
+
+[node name="Tag" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+layers = 4
+pixel_size = 0.004
+billboard = 1
+text = "Host"
+font_size = 48
+outline_size = 12
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_sync")
+
+[node name="Inventory" type="CanvasLayer" parent="."]
+script = ExtResource("3_inventory")
+
+[node name="Dot" type="ColorRect" parent="Inventory"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.8)
+
+[node name="Prompt" type="Label" parent="Inventory"]
+anchors_preset = 14
+anchor_top = 0.66
+anchor_right = 1.0
+anchor_bottom = 0.66
+offset_top = -26.0
+offset_bottom = 26.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = SubResource("LabelSettings_prompt")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Slots" type="HBoxContainer" parent="Inventory"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -254.0
+offset_top = -148.0
+offset_right = 254.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Slot1" parent="Inventory/Slots" instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot2" parent="Inventory/Slots" instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot3" parent="Inventory/Slots" instance=ExtResource("4_slot")]
+layout_mode = 2
+
+[node name="Slot4" parent="Inventory/Slots" instance=ExtResource("4_slot")]
+layout_mode = 2
